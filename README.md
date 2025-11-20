@@ -88,6 +88,22 @@ pool02  17.7M   814M  17.6M  /pool02
 pool03  10.9M   821M  10.7M  /pool03
 pool04  39.5M   793M  39.3M  /pool04
 
+root@testsrv:/pool01/test# df -T
+Filesystem                        Type  1K-blocks    Used Available Use% Mounted on
+tmpfs                             tmpfs    401032    1256    399776   1% /run
+/dev/mapper/ubuntu--vg-ubuntu--lv ext4   10218772 6358380   3319720  66% /
+tmpfs                             tmpfs   2005156       0   2005156   0% /dev/shm
+tmpfs                             tmpfs      5120       0      5120   0% /run/lock
+/dev/sda2                         ext4    1768056  112116   1547808   7% /boot
+tmpfs                             tmpfs    401028      16    401012   1% /run/user/1000
+pool01                            zfs      848896   22144    826752   3% /pool01
+pool02                            zfs      851840   18048    833792   3% /pool02
+pool03                            zfs      851712   11008    840704   2% /pool03
+pool04                            zfs      851840   40320    811520   5% /pool04
+pool03/wood                       zfs      840832     128    840704   1% /pool03/wood
+pool01/test                       zfs      829312    2560    826752   1% /pool01/test
+
+
 root@testsrv:/home/gor# wget -O archive.tar.gz --no-check-certificate 'https://drive.usercontent.google.com/download?id=1MvrcEp-WgAQe57aDEzxSRalPAwbNN1Bb&export=download'
 --2025-11-20 13:00:45--  https://drive.usercontent.google.com/download?id=1MvrcEp-WgAQe57aDEzxSRalPAwbNN1Bb&export=download
 Resolving drive.usercontent.google.com (drive.usercontent.google.com)... 74.125.131.132, 2a00:1450:4010:c0e::84
