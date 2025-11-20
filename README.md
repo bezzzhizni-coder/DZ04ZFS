@@ -16,22 +16,7 @@
 восстановить файл локально. zfs receive;  
 найти зашифрованное сообщение в файле secret_message.  
 ```
-root@testsrv:/home/gor# lsblk
-NAME                      MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
-loop0                       7:0    0 50,9M  1 loop /snap/snapd/25577
-loop1                       7:1    0 63,8M  1 loop /snap/core20/2682
-loop2                       7:2    0 73,9M  1 loop /snap/core22/2139
-sda                         8:0    0   16G  0 disk
-├─sda1                      8:1    0    1M  0 part
-├─sda2                      8:2    0  1,8G  0 part /boot
-└─sda3                      8:3    0 14,2G  0 part
-  └─ubuntu--vg-ubuntu--lv 252:0    0   10G  0 lvm  /
-sdb                         8:16   0   10G  0 disk
-sdc                         8:32   0    2G  0 disk
-sdd                         8:48   0    1G  0 disk
-sde                         8:64   0    1G  0 disk
-sr0                        11:0    1  3,1G  0 rom
-
+root@testsrv:/home/gor# 
 
 root@testsrv:/home/gor# apt install zfsutils-linux
 Чтение списков пакетов… Готово
@@ -49,5 +34,88 @@ root@testsrv:/home/gor# apt install zfsutils-linux
 После данной операции объём занятого дискового пространства возрастёт на 7 399 kB.
 Хотите продолжить? [Д/н] y
 
+root@testsrv:/home/gor# zpool destroy testpool3
+root@testsrv:/home/gor# zpool create pool01 /dev/sdb /dev/sdc
+root@testsrv:/home/gor# zpool create pool02 /dev/sdd /dev/sde
+root@testsrv:/home/gor# zpool create pool03 /dev/sdf /dev/sdg
+root@testsrv:/home/gor# zpool create pool04 /dev/sdh /dev/sdi
 
+root@testsrv:/home/gor# zfs set compression=lzjb pool01
+root@testsrv:/home/gor# zfs set compression=lz4 pool02
+root@testsrv:/home/gor# zfs set compression=gzip-9 pool03
+root@testsrv:/home/gor# zfs set compression=zle pool04
+root@testsrv:/home/gor# zpool list
+NAME     SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+pool01   960M   122K   960M        -         -     0%     0%  1.00x    ONLINE  -
+pool02   960M   122K   960M        -         -     0%     0%  1.00x    ONLINE  -
+pool03   960M   144K   960M        -         -     0%     0%  1.00x    ONLINE  -
+pool04   960M   138K   960M        -         -     0%     0%  1.00x    ONLINE  -
+root@testsrv:/home/gor# zfs get all | grep compression
+pool01  compression           lzjb                       local
+pool02  compression           lz4                        local
+pool03  compression           gzip-9                     local
+pool04  compression           zle                        local
+
+root@testsrv:/home/gor# for i in {1..4}; do wget -P /pool0$i https://gutenberg.org/cache/epub/2600/pg2600.converter.log; done
+--2025-11-20 12:52:02--  https://gutenberg.org/cache/epub/2600/pg2600.converter.log
+Resolving gutenberg.org (gutenberg.org)... 152.19.134.47, 2610:28:3090:3000:0:bad:cafe:47
+Connecting to gutenberg.org (gutenberg.org)|152.19.134.47|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 41189447 (39M) [text/plain]
+Saving to: ‘/pool01/pg2600.converter.log’
+
+root@testsrv:/home/gor# ls -l /pool0*
+/pool01:
+total 22114
+-rw-r--r-- 1 root root 41189447 ноя  2 08:31 pg2600.converter.log
+
+/pool02:
+total 18015
+-rw-r--r-- 1 root root 41189447 ноя  2 08:31 pg2600.converter.log
+
+/pool03:
+total 10970
+-rw-r--r-- 1 root root 41189447 ноя  2 08:31 pg2600.converter.log
+
+/pool04:
+total 40252
+-rw-r--r-- 1 root root 41189447 ноя  2 08:31 pg2600.converter.log
+
+root@testsrv:/home/gor# zfs list
+NAME     USED  AVAIL  REFER  MOUNTPOINT
+pool01  21.7M   810M  21.6M  /pool01
+pool02  17.7M   814M  17.6M  /pool02
+pool03  10.9M   821M  10.7M  /pool03
+pool04  39.5M   793M  39.3M  /pool04
+
+root@testsrv:/home/gor# wget -O archive.tar.gz --no-check-certificate 'https://drive.usercontent.google.com/download?id=1MvrcEp-WgAQe57aDEzxSRalPAwbNN1Bb&export=download'
+--2025-11-20 13:00:45--  https://drive.usercontent.google.com/download?id=1MvrcEp-WgAQe57aDEzxSRalPAwbNN1Bb&export=download
+Resolving drive.usercontent.google.com (drive.usercontent.google.com)... 74.125.131.132, 2a00:1450:4010:c0e::84
+Connecting to drive.usercontent.google.com (drive.usercontent.google.com)|74.125.131.132|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 2427 (2,4K) [text/html]
+Saving to: ‘archive.tar.gz’
+
+root@testsrv:/home/gor# tar -xzvf archive.tar.gz
+
+gzip: stdin: not in gzip format
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
+root@testsrv:/home/gor# file archive.tar.gz
+archive.tar.gz: HTML document, ASCII text, with very long lines (2427), with no line terminators
+```
+> ошибка, это не архив
+```
+root@testsrv:/home/gor# wget -O otus_task2.file --no-check-certificate https://drive.usercontent.google.com/download?id=1wgxjih8YZ-cqLqaZVa0lA3h3Y029c3oI&export=download
+[1] 5517
+root@testsrv:/home/gor#
+Redirecting output to ‘wget-log’.
+
+[1]+  Done                    wget -O otus_task2.file --no-check-certificate https://drive.usercontent.google.com/download?id=1wgxjih8YZ-cqLqaZVa0lA3h3Y029c3oI
+
+root@testsrv:/home/gor# zfs receive pool01/test@today < otus_task2.file
+
+root@testsrv:/pool01/test/task1/file_mess# cat secret_message
+https://otus.ru/lessons/linux-hl/
+```
 
